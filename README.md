@@ -106,3 +106,15 @@ You can pass parameters directly through the `make` command:
 - [Red Blob Games - Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/): The core math behind this project.
 - [WFC Explained](https://blog.ptidej.net/procedural-generation-using-wave-function-collapse/): Understanding the algorithm.
 - [Procedural Generation | Bitwise](https://youtu.be/-POwgollFeY): Inspiration for noise integration.
+
+## 📜 Origin & Credits
+
+This project started as a college group assignment, originally hosted at [GuilhermeSantosGabriel/WFC_HEX](https://github.com/GuilhermeSantosGabriel/WFC_HEX). This repository is an independent continuation, maintained by [gui27souza](https://github.com/gui27souza) as a personal project. The original commit history and authorship are preserved.
+
+**Original team:**
+
+- [Guilherme Santos Gabriel](https://github.com/GuilhermeSantosGabriel): project creator, initial hex grid, first WFC implementation and OpenCV visualization.
+- Vitor Yabiku: 3D hexmap rendering, camera controls, Phong lighting and day/night cycle.
+- [Guilherme Souza](https://github.com/gui27souza): core refactor, noise and river generation, initial OpenGL rendering, CLI and build tooling.
+
+Licensed under the [Apache License 2.0](./LICENSE). See [NOTICE](./NOTICE) for attribution.
