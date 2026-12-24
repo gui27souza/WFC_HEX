@@ -1,5 +1,7 @@
 #include <string> 
 
+// glad must come before any GLFW include
+#include "external/glad/glad.h"
 #include "menu/menu.h"
 #include "external/imgui/imgui.h"
 #include "external/imgui/imgui_impl_glfw.h"

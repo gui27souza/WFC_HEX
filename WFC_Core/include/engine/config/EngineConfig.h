@@ -66,11 +66,12 @@ public:
 
         config.opengl_render = program.get<bool>("--opengl-render");
 
-        try {
+        if (program.present("--opengl-step-counter")) {
             config.opengl_step_counter = std::stoul(program.get<std::string>("--opengl-step-counter"));
+        }
+
+        if (program.present("--map-radius")) {
             config.map_radius = std::stoi(program.get<std::string>("--map-radius"));
-        } catch (...) {
-            // Default values already set
         }
 
         unsigned int base_random = generate_random_seed();

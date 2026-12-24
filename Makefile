@@ -1,130 +1,89 @@
-UNAME_S := $(shell uname -s)
+# WFC_HEX - run `make help` to see what's available
 
-CXX      := g++
-CC       := gcc
-CXXFLAGS := -std=c++17 -O0 -Wall -g -MMD -MP
-
-# --- OS Specific Configuration ---
-ifeq ($(UNAME_S),Linux)
-    LIBS := -lglfw -lGL -ldl -lpthread -lX11 -lXrandr -lXi
-endif
-ifeq ($(UNAME_S),Darwin)
-    GLFW_PREFIX := /opt/homebrew/opt/glfw
-    LIBS := -L$(GLFW_PREFIX)/lib -lglfw -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo
-    INCLUDES += -I$(GLFW_PREFIX)/include
-    CXXFLAGS += -stdlib=libc++
-endif
-
-# --- Paths ---
-ROOT_DIR     := WFC_Core
-SRC_DIR      := $(ROOT_DIR)/src
-INC_DIR      := $(ROOT_DIR)/include
-EXTERNAL_DIR := $(ROOT_DIR)/external
-BIN_DIR      := bin
-OBJ_DIR      := obj
-ASSETS_DIR   := assets
-BIN_ASSETS   := $(BIN_DIR)/assets
-INCLUDES     := -I$(ROOT_DIR) \
-                -I$(INC_DIR) \
-                -I$(EXTERNAL_DIR) \
-                -I$(EXTERNAL_DIR)/imgui \
-                -I$(EXTERNAL_DIR)/glad
-
-# --- Source Files Selection ---
-# Encontra todos os arquivos fontes da engine e dependências externas
-CORE_SRCS_CPP     := $(shell find $(SRC_DIR) -name "*.cpp" ! -name "main.cpp")
-EXTERNAL_SRCS_CPP := $(shell find $(EXTERNAL_DIR) -name "*.cpp")
-ALL_SRCS_CPP      := $(CORE_SRCS_CPP) $(EXTERNAL_SRCS_CPP)
-
-CORE_SRCS_C       := $(shell find $(EXTERNAL_DIR) -name "*.c")
-
-MAIN_SRC          := $(SRC_DIR)/main.cpp
-
-# --- Object Mapping ---
-CORE_OBJS := $(CORE_SRCS_CPP:$(SRC_DIR)/%.cpp=$(OBJ_DIR)/%.o) \
-             $(EXTERNAL_SRCS_CPP:$(EXTERNAL_DIR)/%.cpp=$(OBJ_DIR)/external/%.o) \
-             $(CORE_SRCS_C:$(EXTERNAL_DIR)/%.c=$(OBJ_DIR)/external/%.o)
-
-MAIN_OBJ  := $(OBJ_DIR)/main.o
-
-# --- Default CLI Parameters ---
-menu   ?= true
+# --- Run parameters (override with var=value) ---
 radius ?= 40
-render ?= true
 step   ?= 100
+menu   ?= true
+render ?= true
 args   ?=
 
-# --- Primary Targets ---
-TARGET = $(BIN_DIR)/wfc
+# --- Paths ---
+SRC_DIR      := WFC_Core/src
+EXTERNAL_DIR := WFC_Core/external
+BIN_DIR      := bin
+OBJ_DIR      := obj
+TARGET       := $(BIN_DIR)/wfc
+MAP_FILE     := $(BIN_DIR)/output/wfc_output
 
-all: $(TARGET) copy-assets
+# --- Toolchain ---
+CXX      := g++
+CC       := gcc
+CXXFLAGS := -std=c++17 -O0 -g -Wall
+CPPFLAGS := -MMD -MP -IWFC_Core -IWFC_Core/include -I$(EXTERNAL_DIR) \
+            -I$(EXTERNAL_DIR)/imgui -I$(EXTERNAL_DIR)/glad
 
-$(TARGET): $(CORE_OBJS) $(MAIN_OBJ)
-	@mkdir -p $(BIN_DIR)
-	$(CXX) $(CXXFLAGS) $^ -o $@ $(LIBS)
-	@echo "Build successful: $(TARGET)"
+ifeq ($(shell uname -s),Darwin)
+    LIBS := -L/opt/homebrew/opt/glfw/lib -lglfw -framework OpenGL \
+            -framework Cocoa -framework IOKit -framework CoreVideo
+else
+    LIBS := -lglfw -lGL -ldl -lpthread -lX11 -lXrandr -lXi
+endif
 
-copy-assets:
-	@if [ -d "$(ASSETS_DIR)" ]; then \
-		mkdir -p $(BIN_ASSETS); \
-		cp -r $(ASSETS_DIR)/* $(BIN_ASSETS)/; \
-		echo "Assets updated in $(BIN_ASSETS)"; \
-	fi
+# --- Sources ---
+SRCS := $(shell find $(SRC_DIR) -name '*.cpp') \
+        $(wildcard $(EXTERNAL_DIR)/imgui/*.cpp) \
+        $(EXTERNAL_DIR)/glad/glad.c
+OBJS := $(SRCS:%=$(OBJ_DIR)/%.o)
 
-# --- Compilation Rules ---
-$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+# --- Run flags ---
+RUN_FLAGS := --map-radius $(radius) --opengl-step-counter $(step)
+ifeq ($(menu),true)
+    RUN_FLAGS += --open-menu
+endif
+ifeq ($(render),true)
+    RUN_FLAGS += --opengl-render
+endif
 
-$(OBJ_DIR)/external/%.o: $(EXTERNAL_DIR)/%.cpp
-	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) $(INCLUDES) -c $< -o $@
+# --- Targets ---
+.PHONY: all run images clean help
 
-$(OBJ_DIR)/external/%.o: $(EXTERNAL_DIR)/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(INCLUDES) -c $< -o $@
+all: $(TARGET) ## Build the application (default)
 
--include $(shell find $(OBJ_DIR) -name "*.d" 2>/dev/null)
+run: $(TARGET) ## Build and generate a map
+	@mkdir -p $(dir $(MAP_FILE))
+	./$(TARGET) $(RUN_FLAGS) $(args) > $(MAP_FILE)
 
-# --- Execution Targets ---
-run: all
-	@./tools/run.sh $(menu) $(radius) $(render) $(step) $(args)
+images: ## Render the last generated map to img/ (needs Python deps)
+	python3 scripts/visualize_hexmap.py
+	python3 scripts/visualize_isometric_hexmap.py
 
-# --- Architecture & Dependency Targets ---
-view-deps:
-	@./tools/dependencies/quick-view.sh
-
-# --- Maintenance ---
-clean:
+clean: ## Remove build files and the last generated map
 	rm -rf $(BIN_DIR) $(OBJ_DIR)
-	@echo "Cleanup complete."
 
-.PHONY: all clean run view-deps help
+help: ## Show this message
+	@echo "Usage: make [target] [var=value]"
+	@echo ""
+	@echo "Targets:"
+	@awk -F ':.*## ' '/^[a-z]+:.*## / {printf "  %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ""
+	@echo "Variables for run:"
+	@echo "  radius   Map radius (default: 40)"
+	@echo "  step     Generation steps per rendered frame (default: 100)"
+	@echo "  menu     Open the config menu first: true/false (default: true)"
+	@echo "  render   Watch the generation in 3D: true/false (default: true)"
+	@echo "  args     Extra flags, e.g. args=\"--wfc-seed 123\""
 
-# --- Help / Documentation ---
-help:
-	@echo "========================================================================"
-	@echo "WFC HEX ENGINE - Build System"
-	@echo "========================================================================"
-	@echo "Usage: make [target] [variables]"
-	@echo ""
-	@echo "Main Targets:"
-	@echo "  all             Build the main application (default)"
-	@echo "  run             Build and run with current params (interactive/visual)"
-	@echo "  clean           Remove all binaries and object files"
-	@echo ""
-	@echo "Architecture Targets:"
-	@echo "  view-deps       Generate and open the dynamic UML dependency graph"
-	@echo ""
-	@echo "Configuration Variables (pass as var=value):"
-	@echo "  menu            Opens Config Menu (default: true)"
-	@echo "  radius          Map radius size"
-	@echo "  render          Enable/Disable OpenGL rendering (true/false)"
-	@echo "  step            Number of steps between frames"
-	@echo "  args            Additional CLI arguments for the engine"
-	@echo ""
-	@echo "Examples:"
-	@echo "  make run radius=50 render=true"
-	@echo "  make run menu=--open-menu"
-	@echo "  make view-deps"
-	@echo "========================================================================"
+# --- Build rules ---
+$(TARGET): $(OBJS)
+	@mkdir -p $(dir $@)
+	$(CXX) $^ -o $@ $(LIBS)
+
+$(OBJ_DIR)/%.cpp.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/%.c.o: %.c
+	@mkdir -p $(dir $@)
+	$(CC) $(CPPFLAGS) -c $< -o $@
+
+-include $(OBJS:.o=.d)
