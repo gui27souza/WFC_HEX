@@ -46,3 +46,4 @@ All the randomness comes from seeds, so a map can be generated again by reusing 
 
 - [How does procedural generation work? | Bitwise](https://youtu.be/-POwgollFeY): idea and noise images used here.
 - [Red Blob Games - Hexagonal Grids](https://www.redblobgames.com/grids/hexagons/)
+- [WFC Explained](https://blog.ptidej.net/procedural-generation-using-wave-function-collapse/)
