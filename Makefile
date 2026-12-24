@@ -81,16 +81,12 @@ $(OBJ_DIR)/external/%.o: $(EXTERNAL_DIR)/%.c
 run: all
 	@./tools/run.sh $(menu) $(radius) $(render) $(step) $(args)
 
-# --- Architecture & Dependency Targets ---
-view-deps:
-	@./tools/dependencies/quick-view.sh
-
 # --- Maintenance ---
 clean:
 	rm -rf $(BIN_DIR) $(OBJ_DIR)
 	@echo "Cleanup complete."
 
-.PHONY: all clean run view-deps help
+.PHONY: all clean run help
 
 # --- Help / Documentation ---
 help:
@@ -104,9 +100,6 @@ help:
 	@echo "  run             Build and run with current params (interactive/visual)"
 	@echo "  clean           Remove all binaries and object files"
 	@echo ""
-	@echo "Architecture Targets:"
-	@echo "  view-deps       Generate and open the dynamic UML dependency graph"
-	@echo ""
 	@echo "Configuration Variables (pass as var=value):"
 	@echo "  menu            Opens Config Menu (default: true)"
 	@echo "  radius          Map radius size"
@@ -117,5 +110,4 @@ help:
 	@echo "Examples:"
 	@echo "  make run radius=50 render=true"
 	@echo "  make run menu=--open-menu"
-	@echo "  make view-deps"
 	@echo "========================================================================"
