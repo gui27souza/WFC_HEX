@@ -1,4 +1,4 @@
-#include "engine/render/hex_renderer.h"
+#include "engine/render/3d/hex_renderer.h"
 #include "engine/rules.h"
 #include "engine/render/window_manager.h"
 

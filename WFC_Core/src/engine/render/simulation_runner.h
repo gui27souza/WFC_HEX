@@ -6,7 +6,7 @@
 #include <functional>
 #include "engine/render/window_manager.h"
 #include "engine/render/IRender.h"
-#include "engine/render/camera.h"
+#include "engine/render/3d/camera.h"
 
 void run_step_visual_simulation(
     GLFWwindow *window,

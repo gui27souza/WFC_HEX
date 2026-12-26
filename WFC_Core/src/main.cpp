@@ -1,7 +1,7 @@
 #include <iostream>
 
-#include "engine/render/camera.h"
-#include "engine/render/hex_renderer.h"
+#include "engine/render/3d/camera.h"
+#include "engine/render/3d/hex_renderer.h"
 #include "engine/render/simulation_runner.h"
 #include "engine/render/window_manager.h"
 

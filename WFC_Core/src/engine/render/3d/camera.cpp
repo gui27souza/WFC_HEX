@@ -1,4 +1,4 @@
-#include "engine/render/camera.h"
+#include "engine/render/3d/camera.h"
 
 Camera::Camera(glm::vec3 position) : position(position) {
     yaw = -90.0f;

@@ -3,7 +3,7 @@
 
 #include "models/hexmap.h"
 #include "engine/render/IRender.h"
-#include "engine/render/camera.h"
+#include "engine/render/3d/camera.h"
 
 #include <array>
 #include <cmath>
