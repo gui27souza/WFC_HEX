@@ -77,11 +77,16 @@ constexpr const char* fragmentShaderSource = R"glsl(
 
 constexpr int VERTICES_PER_HEX = HexRenderer::VERTICES_PER_HEX;
 
-HexRenderer::HexRenderer(float hex_radius) :
+HexRenderer::HexRenderer(GLFWwindow* window, float hex_radius) :
     radius(hex_radius),
     h_camera(glm::vec3(500.0f, 500.0f, 1000.0f)),
     h_init_time(glfwGetTime())
 {
+    // Capture and hide mouse cursor
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    // Enable z-buffer to avoid having to sort triangles by distance to the camera
+    // before drawing them
+    glEnable(GL_DEPTH_TEST);
 
     setup_shaders();
     setup_geometry();

@@ -22,7 +22,7 @@ class HexRenderer : public IRender {
 
 public:
 
-    HexRenderer(float hex_radius);
+    HexRenderer(GLFWwindow* window, float hex_radius);
 
     static constexpr int VERTICES_PER_HEX = 6;
     static std::array<glm::vec2, VERTICES_PER_HEX> hex_vertices_offset_from_hex_center;

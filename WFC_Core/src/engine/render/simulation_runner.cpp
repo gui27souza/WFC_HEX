@@ -22,9 +22,6 @@ void run_step_visual_simulation(
     unsigned int counter = 0;
     double last_frame_timestamp = glfwGetTime();
 
-    // The config menu releases the cursor, so it must be captured again
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
     while (
         !glfwWindowShouldClose(window) &&
         step_generator.step()

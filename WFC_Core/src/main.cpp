@@ -53,7 +53,7 @@ int main(int argc, char *argv[]) {
     // Generation with visual rendering
     if (config.opengl_render) {
 
-        HexRenderer hex_renderer = HexRenderer(5.0f);
+        HexRenderer hex_renderer = HexRenderer(window, 5.0f);
 
         run_step_visual_simulation(
             window, hex_renderer, config.opengl_step_counter, hex_map, river_gen, false
