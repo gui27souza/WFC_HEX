@@ -6,10 +6,18 @@ Curious about the ideas behind it? See [How it works](./docs/how_it_works.md).
 
 ## Setup
 
-**Linux (Debian/Ubuntu)**
+**Linux**
+
+- Debian / Ubuntu
 
 ```bash
 sudo apt install build-essential libglfw3-dev libgl1-mesa-dev libx11-dev libxi-dev libxrandr-dev
+```
+
+- Arch
+
+```bash
+sudo pacman -S base-devel glfw-x11 mesa libx11 libxi libxrandr
 ```
 
 **macOS (Apple Silicon)**
@@ -35,15 +43,6 @@ make run menu=false radius=60
 
 Run `make help` for all commands and variables, and `./bin/wfc --help` for the application flags, such as seeds.
 
-### Controls
-
-| Key | Action |
-|---|---|
-| Mouse | Look around |
-| `W` `A` `S` `D` | Move |
-| `Space` / `Left Shift` | Move up / down |
-| `Esc` or `Q` | Quit |
-
 ### Exporting images (optional)
 
 After generating a map, Python scripts can render it to `img/`:
@@ -54,10 +53,6 @@ source venv/bin/activate
 pip install -r requirements.txt
 make images
 ```
-
-## What's next
-
-Plans and ideas are in [TODOs.md](./TODOs.md).
 
 ## Origin & Credits
 
