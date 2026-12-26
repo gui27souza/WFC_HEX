@@ -12,6 +12,8 @@
 - TODO - Use the weights between different tiles - only the weight of a tile with itself counts today
 
 ## App
+- TODO - use envs for configs instead of cli
+- TODO - Refactor `bin/output/wfc_output` file logic output
 - TODO - Implement sandbox configs in menu/config
 - TODO - Export the map as PNG from inside the app - replaces the Python scripts and `make images`
 
