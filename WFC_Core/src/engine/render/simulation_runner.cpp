@@ -109,7 +109,6 @@ void run_step_visual_simulation(
                 hex_map,
                 window_width,
                 window_height,
-                camera,
                 elapsed_time_seconds
             );
             update_window(window);
@@ -139,7 +138,6 @@ void run_step_visual_simulation(
                 hex_map,
                 window_width,
                 window_height,
-                camera,
                 elapsed_time_seconds
             );
             update_window(window);

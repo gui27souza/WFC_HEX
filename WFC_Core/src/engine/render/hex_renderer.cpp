@@ -76,7 +76,7 @@ constexpr const char* fragmentShaderSource = R"glsl(
 
 constexpr int VERTICES_PER_HEX = HexRenderer::VERTICES_PER_HEX;
 
-HexRenderer::HexRenderer(float hex_radius) : radius(hex_radius) {
+HexRenderer::HexRenderer(float hex_radius, const Camera& camera) : radius(hex_radius), h_camera(camera) {
     setup_shaders();
     setup_geometry();
     // Corner Points' angles - 60 degrees between each and the center
@@ -481,7 +481,6 @@ void HexRenderer::draw_hex_map_frame(
     const HexMap& hex_map,
     int width,
     int height,
-    const Camera& camera,
     float elapsed_time_seconds
 ) {
     if (width <= 0 || height <= 0) {
@@ -504,12 +503,12 @@ void HexRenderer::draw_hex_map_frame(
     // visualization scripts output image
     perspective_matrix[1][1] *= -1.0f;
 
-    const glm::mat4 projection = perspective_matrix * camera.view_matrix();
+    const glm::mat4 projection = perspective_matrix * h_camera.view_matrix();
     const GLint uProjection_location = glGetUniformLocation(shader_program, "uProjection");
     glUniformMatrix4fv(uProjection_location, 1, GL_FALSE, &projection[0][0]);
 
     const GLint uViewPosition_location = glGetUniformLocation(shader_program, "uViewPosition");
-    glUniform3f(uViewPosition_location, camera.position.x, camera.position.y, camera.position.z);
+    glUniform3f(uViewPosition_location, h_camera.position.x, h_camera.position.y, h_camera.position.z);
 
     constexpr float SUN_ROTATION_SPEED_DEGREES_PER_SECOND = 36.0f;
     const float sun_angle_radians =
@@ -658,7 +657,7 @@ void HexRenderer::draw_hex_map_frame(
     glUniform3f(uColor_location, SUN_COLOR.x, SUN_COLOR.y, SUN_COLOR.z);
 
     const std::array<float, SUN_BILLBOARD_VERTEX_COUNT * FLOATS_PER_VERTEX> sun_billboard_vertices =
-        build_sun_billboard_vertices(hex_map, HexRenderer::radius, sun_direction, camera);
+        build_sun_billboard_vertices(hex_map, HexRenderer::radius, sun_direction, h_camera);
     glBufferData(
         GL_ARRAY_BUFFER,
         sun_billboard_vertices.size() * sizeof(float),
