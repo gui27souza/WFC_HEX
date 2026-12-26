@@ -2,12 +2,11 @@
 
 #include <iostream>
 
-struct MouseCallbackState {
-    Camera& camera;
-    double mouse_x_last;
-    double mouse_y_last;
-    // Used to avoid crazy jump on first mouse callback execution
-    bool is_first_mouse_callback_execution = true;
+struct MouseState {
+    double x_last = 0.0;
+    double y_last = 0.0;
+    // Used to avoid crazy jump on first mouse read
+    bool is_first_read = true;
 };
 
 // Processes all keyboard input
@@ -41,32 +40,27 @@ void input_keyboard_process(GLFWwindow* window, Camera& camera, float delta_time
     camera.translate(direction, delta_time);
 }
 
-void mouse_callback(GLFWwindow* window, double mouse_x_current, double mouse_y_current) {
-    auto callback_state = static_cast<MouseCallbackState*>(glfwGetWindowUserPointer(window));
-    if (callback_state == nullptr) {
-        std::cerr << "Mouse callback state is null" << '\n';
-        return;
-    }
+// Rotates the camera based on how much the mouse moved since the last read
+void input_mouse_process(GLFWwindow* window, Camera& camera, MouseState& mouse) {
+    double x_current, y_current;
+    glfwGetCursorPos(window, &x_current, &y_current);
 
-    if (callback_state->is_first_mouse_callback_execution) {
-        callback_state->mouse_x_last = mouse_x_current;
-        callback_state->mouse_y_last = mouse_y_current;
-        callback_state->is_first_mouse_callback_execution = false;
+    if (mouse.is_first_read) {
+        mouse.x_last = x_current;
+        mouse.y_last = y_current;
+        mouse.is_first_read = false;
     }
 
     constexpr float MOUSE_SENSITIVITY = 0.1f;
 
-    const float mouse_x_offset = mouse_x_current - callback_state->mouse_x_last;
-    const float yaw_change = mouse_x_offset * MOUSE_SENSITIVITY;
-
-    // mouse_y_offset would normally be inverted to match OpenGL coordinate system,
+    const float yaw_change = (x_current - mouse.x_last) * MOUSE_SENSITIVITY;
+    // y offset would normally be inverted to match OpenGL coordinate system,
     // but projection matrix is flipped vertically during hexmap rendering
-    const float mouse_y_offset = mouse_y_current - callback_state->mouse_y_last;
-    const float pitch_change = mouse_y_offset * MOUSE_SENSITIVITY;
+    const float pitch_change = (y_current - mouse.y_last) * MOUSE_SENSITIVITY;
 
-    callback_state->camera.rotate(yaw_change, pitch_change);
-    callback_state->mouse_x_last = mouse_x_current;
-    callback_state->mouse_y_last = mouse_y_current;
+    camera.rotate(yaw_change, pitch_change);
+    mouse.x_last = x_current;
+    mouse.y_last = y_current;
 }
 
 void run_step_visual_simulation(
@@ -83,10 +77,9 @@ void run_step_visual_simulation(
     unsigned int counter = 0;
     double last_frame_timestamp = glfwGetTime();
 
-    MouseCallbackState mouse_callback_state = {camera, 0.0, 0.0, true};
-    glfwSetWindowUserPointer(window, &mouse_callback_state);
-
-    glfwSetCursorPosCallback(window, mouse_callback);
+    MouseState mouse;
+    // The config menu releases the cursor, so it must be captured again
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     while (
         !glfwWindowShouldClose(window) &&
@@ -99,6 +92,7 @@ void run_step_visual_simulation(
         last_frame_timestamp = current_frame_timestamp;
 
         input_keyboard_process(window, camera, delta_time);
+        input_mouse_process(window, camera, mouse);
         if (counter >= step_counter) {
             clear_window(window, &window_width, &window_height);
             renderer.draw_hex_map_frame(
@@ -125,6 +119,7 @@ void run_step_visual_simulation(
             last_frame_timestamp = current_frame_timestamp;
 
             input_keyboard_process(window, camera, delta_time);
+            input_mouse_process(window, camera, mouse);
             clear_window(window, &window_width, &window_height);
             renderer.draw_hex_map_frame(
                 hex_map,
@@ -134,7 +129,4 @@ void run_step_visual_simulation(
             update_window(window);
         }
     }
-
-    glfwSetCursorPosCallback(window, nullptr);
-    glfwSetWindowUserPointer(window, nullptr);
 }
