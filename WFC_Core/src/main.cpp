@@ -1,7 +1,6 @@
 #include <iostream>
 
-#include "engine/render/camera.h"
-#include "engine/render/hex_renderer.h"
+#include "engine/render/3d/hex_renderer.h"
 #include "engine/render/simulation_runner.h"
 #include "engine/render/window_manager.h"
 
@@ -54,19 +53,14 @@ int main(int argc, char *argv[]) {
     // Generation with visual rendering
     if (config.opengl_render) {
 
-        HexRenderer hex_renderer = HexRenderer(5.0f);
-        constexpr glm::vec3 CAMERA_POSITION_INITIAL = {500.0f, 500.0f, 1000.0f};
-        Camera camera = Camera(CAMERA_POSITION_INITIAL);
-        const double visual_start_timestamp = glfwGetTime();
+        HexRenderer hex_renderer = HexRenderer(window, 5.0f);
 
         run_step_visual_simulation(
-            window, hex_renderer, config.opengl_step_counter, hex_map, river_gen,
-            visual_start_timestamp, camera, false
+            window, hex_renderer, config.opengl_step_counter, hex_map, river_gen, false
         );
 
         run_step_visual_simulation(
-            window, hex_renderer, config.opengl_step_counter, hex_map, wfc,
-            visual_start_timestamp, camera, true
+            window, hex_renderer, config.opengl_step_counter, hex_map, wfc, true
         );
 
         terminate_window(window);

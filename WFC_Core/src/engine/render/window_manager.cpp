@@ -46,12 +46,6 @@ GLFWwindow* setup_window() {
     glViewport(0, 0, 1000, 1000);
     glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
-    // Capture and hide mouse cursor
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-
-    // Enable z-buffer to avoid having to sort triangles by distance to the camera
-    // before drawing them
-    glEnable(GL_DEPTH_TEST);
     // Enable MSAA to reduce flickering
     glEnable(GL_MULTISAMPLE);
 

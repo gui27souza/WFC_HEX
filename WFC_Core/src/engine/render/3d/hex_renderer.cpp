@@ -1,5 +1,6 @@
-#include "engine/render/hex_renderer.h"
+#include "engine/render/3d/hex_renderer.h"
 #include "engine/rules.h"
+#include "engine/render/window_manager.h"
 
 #include <algorithm>
 #include <iostream>
@@ -76,7 +77,17 @@ constexpr const char* fragmentShaderSource = R"glsl(
 
 constexpr int VERTICES_PER_HEX = HexRenderer::VERTICES_PER_HEX;
 
-HexRenderer::HexRenderer(float hex_radius) : radius(hex_radius) {
+HexRenderer::HexRenderer(GLFWwindow* window, float hex_radius) :
+    radius(hex_radius),
+    h_camera(glm::vec3(500.0f, 500.0f, 1000.0f)),
+    h_init_time(glfwGetTime())
+{
+    // Capture and hide mouse cursor
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    // Enable z-buffer to avoid having to sort triangles by distance to the camera
+    // before drawing them
+    glEnable(GL_DEPTH_TEST);
+
     setup_shaders();
     setup_geometry();
     // Corner Points' angles - 60 degrees between each and the center
@@ -477,13 +488,66 @@ std::array<float, SUN_BILLBOARD_VERTEX_COUNT * FLOATS_PER_VERTEX> build_sun_bill
     return vertices;
 }
 
+void HexRenderer::input_keyboard_process(GLFWwindow* window, float delta_time) {
+
+    // In relation to hexmap surface in initial orientation:
+    // x: right, y: up, z: forward
+    glm::vec3 direction = {0.0f, 0.0f, 0.0f};
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+        direction.y += 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+        direction.y -= 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+        direction.x -= 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+        direction.x += 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
+        direction.z -= 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
+        direction.z += 1.0f;
+    }
+    h_camera.translate(direction, delta_time);
+}
+
+// Rotates the camera based on how much the mouse moved since the last read
+void HexRenderer::input_mouse_process(GLFWwindow* window) {
+    double x_current, y_current;
+    glfwGetCursorPos(window, &x_current, &y_current);
+
+    if (h_mouse.is_first_read) {
+        h_mouse.x_last = x_current;
+        h_mouse.y_last = y_current;
+        h_mouse.is_first_read = false;
+    }
+
+    constexpr float MOUSE_SENSITIVITY = 0.1f;
+
+    const float yaw_change = (x_current - h_mouse.x_last) * MOUSE_SENSITIVITY;
+    // y offset would normally be inverted to match OpenGL coordinate system,
+    // but projection matrix is flipped vertically during hexmap rendering
+    const float pitch_change = (y_current - h_mouse.y_last) * MOUSE_SENSITIVITY;
+
+    h_camera.rotate(yaw_change, pitch_change);
+    h_mouse.x_last = x_current;
+    h_mouse.y_last = y_current;
+}
+
+void HexRenderer::input(GLFWwindow* window, float delta_time) {
+    input_keyboard_process(window, delta_time);
+    input_mouse_process(window);
+}
+
 void HexRenderer::draw_hex_map_frame(
     const HexMap& hex_map,
     int width,
-    int height,
-    const Camera& camera,
-    float elapsed_time_seconds
+    int height
 ) {
+
     if (width <= 0 || height <= 0) {
         return;
     }
@@ -504,12 +568,14 @@ void HexRenderer::draw_hex_map_frame(
     // visualization scripts output image
     perspective_matrix[1][1] *= -1.0f;
 
-    const glm::mat4 projection = perspective_matrix * camera.view_matrix();
+    const glm::mat4 projection = perspective_matrix * h_camera.view_matrix();
     const GLint uProjection_location = glGetUniformLocation(shader_program, "uProjection");
     glUniformMatrix4fv(uProjection_location, 1, GL_FALSE, &projection[0][0]);
 
     const GLint uViewPosition_location = glGetUniformLocation(shader_program, "uViewPosition");
-    glUniform3f(uViewPosition_location, camera.position.x, camera.position.y, camera.position.z);
+    glUniform3f(uViewPosition_location, h_camera.position.x, h_camera.position.y, h_camera.position.z);
+
+    float elapsed_time_seconds = glfwGetTime() - h_init_time;
 
     constexpr float SUN_ROTATION_SPEED_DEGREES_PER_SECOND = 36.0f;
     const float sun_angle_radians =
@@ -658,7 +724,7 @@ void HexRenderer::draw_hex_map_frame(
     glUniform3f(uColor_location, SUN_COLOR.x, SUN_COLOR.y, SUN_COLOR.z);
 
     const std::array<float, SUN_BILLBOARD_VERTEX_COUNT * FLOATS_PER_VERTEX> sun_billboard_vertices =
-        build_sun_billboard_vertices(hex_map, HexRenderer::radius, sun_direction, camera);
+        build_sun_billboard_vertices(hex_map, HexRenderer::radius, sun_direction, h_camera);
     glBufferData(
         GL_ARRAY_BUFFER,
         sun_billboard_vertices.size() * sizeof(float),
