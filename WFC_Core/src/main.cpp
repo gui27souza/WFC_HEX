@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "engine/render/3d/hex_renderer.h"
+#include "engine/render/2d/iso_2d_render.h"
 #include "engine/render/simulation_runner.h"
 #include "engine/render/window_manager.h"
 
@@ -53,14 +54,26 @@ int main(int argc, char *argv[]) {
     // Generation with visual rendering
     if (config.opengl_render) {
 
-        HexRenderer hex_renderer = HexRenderer(window, 5.0f);
+        uint render_type = 2;
+
+        std::unique_ptr<IRender> render;
+        switch (render_type)
+        {
+        case 3:
+            render = std::make_unique<HexRenderer>(window, 5.0f);
+            break;
+
+        default:
+            render = std::make_unique<Iso2DRender>();
+            break;
+        }
 
         run_step_visual_simulation(
-            window, hex_renderer, config.opengl_step_counter, hex_map, river_gen, false
+            window, *render, config.opengl_step_counter, hex_map, river_gen, false
         );
 
         run_step_visual_simulation(
-            window, hex_renderer, config.opengl_step_counter, hex_map, wfc, true
+            window, *render, config.opengl_step_counter, hex_map, wfc, true
         );
 
         terminate_window(window);
