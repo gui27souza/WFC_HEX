@@ -21,12 +21,10 @@ public:
     static std::array<glm::vec2, VERTICES_PER_HEX> hex_vertices_offset_from_hex_center;
     float radius;
     const Camera& h_camera;
+    float h_init_time;
 
     void draw_hex_map_frame(
-        const HexMap& hex_map,
-        int width,
-        int height,
-        float elapsed_time_seconds
+        const HexMap& hex_map, int width, int height
     );
 
 private:

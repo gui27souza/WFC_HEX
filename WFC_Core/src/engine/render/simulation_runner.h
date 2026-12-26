@@ -5,19 +5,17 @@
 
 #include <functional>
 #include "engine/render/window_manager.h"
-#include "engine/render/hex_renderer.h"
+#include "engine/render/IRender.h"
 #include "engine/render/camera.h"
 
-
 void run_step_visual_simulation(
-    GLFWwindow* window,
-    HexRenderer& hex_renderer,
+    GLFWwindow *window,
+    IRender &hex_renderer,
     unsigned int step_counter,
-    HexMap& hex_map,
-    IStepGenerator& step_generator,
+    HexMap &hex_map,
+    IStepGenerator &step_generator,
     double visual_start_timestamp,
-    Camera& camera,
-    bool persist_after_generator_finished
-);
+    Camera &camera,
+    bool persist_after_generator_finished);
 
 #endif

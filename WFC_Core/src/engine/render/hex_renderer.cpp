@@ -1,5 +1,6 @@
 #include "engine/render/hex_renderer.h"
 #include "engine/rules.h"
+#include "engine/render/window_manager.h"
 
 #include <algorithm>
 #include <iostream>
@@ -76,7 +77,7 @@ constexpr const char* fragmentShaderSource = R"glsl(
 
 constexpr int VERTICES_PER_HEX = HexRenderer::VERTICES_PER_HEX;
 
-HexRenderer::HexRenderer(float hex_radius, const Camera& camera) : radius(hex_radius), h_camera(camera) {
+HexRenderer::HexRenderer(float hex_radius, const Camera& camera) : radius(hex_radius), h_camera(camera), h_init_time(glfwGetTime()) {
     setup_shaders();
     setup_geometry();
     // Corner Points' angles - 60 degrees between each and the center
@@ -480,9 +481,9 @@ std::array<float, SUN_BILLBOARD_VERTEX_COUNT * FLOATS_PER_VERTEX> build_sun_bill
 void HexRenderer::draw_hex_map_frame(
     const HexMap& hex_map,
     int width,
-    int height,
-    float elapsed_time_seconds
+    int height
 ) {
+
     if (width <= 0 || height <= 0) {
         return;
     }
@@ -509,6 +510,8 @@ void HexRenderer::draw_hex_map_frame(
 
     const GLint uViewPosition_location = glGetUniformLocation(shader_program, "uViewPosition");
     glUniform3f(uViewPosition_location, h_camera.position.x, h_camera.position.y, h_camera.position.z);
+
+    float elapsed_time_seconds = glfwGetTime() - h_init_time;
 
     constexpr float SUN_ROTATION_SPEED_DEGREES_PER_SECOND = 36.0f;
     const float sun_angle_radians =

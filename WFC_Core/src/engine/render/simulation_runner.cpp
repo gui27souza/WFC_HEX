@@ -71,7 +71,7 @@ void mouse_callback(GLFWwindow* window, double mouse_x_current, double mouse_y_c
 
 void run_step_visual_simulation(
     GLFWwindow* window,
-    HexRenderer& hex_renderer,
+    IRender& renderer,
     unsigned int step_counter,
     HexMap& hex_map,
     IStepGenerator& step_generator,
@@ -105,11 +105,10 @@ void run_step_visual_simulation(
                 current_frame_timestamp - visual_start_timestamp
             );
             clear_window(window, &window_width, &window_height);
-            hex_renderer.draw_hex_map_frame(
+            renderer.draw_hex_map_frame(
                 hex_map,
                 window_width,
-                window_height,
-                elapsed_time_seconds
+                window_height
             );
             update_window(window);
             counter = 0;
@@ -134,11 +133,10 @@ void run_step_visual_simulation(
                 current_frame_timestamp - visual_start_timestamp
             );
             clear_window(window, &window_width, &window_height);
-            hex_renderer.draw_hex_map_frame(
+            renderer.draw_hex_map_frame(
                 hex_map,
                 window_width,
-                window_height,
-                elapsed_time_seconds
+                window_height
             );
             update_window(window);
         }

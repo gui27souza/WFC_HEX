@@ -5,9 +5,9 @@
 
 class IRender {
 public:
-    void draw_hex_map_frame(
+    virtual void draw_hex_map_frame(
         const HexMap& hex_map, int width, int height
-    );
+    ) = 0;
 };
 
 #endif
