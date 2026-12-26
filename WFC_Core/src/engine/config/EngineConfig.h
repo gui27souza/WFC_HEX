@@ -6,6 +6,8 @@
 #include <string>
 #include <iostream>
 
+enum class RendererType { ISO_2D, HEX_3D };
+
 class EngineConfig {
 private:
     static unsigned int generate_random_seed() {
@@ -19,6 +21,7 @@ public:
     bool open_menu = true;
     int map_radius = 50;
     bool opengl_render = true;
+    RendererType renderer = RendererType::ISO_2D;
     unsigned int opengl_step_counter = 100;
     unsigned int wfc_seed = generate_random_seed();
     unsigned int hf_perlin_seed = generate_random_seed();
@@ -40,6 +43,11 @@ public:
         program.add_argument("--opengl-render")
             .help("Show OpenGL real-time rendering")
             .flag();
+
+        program.add_argument("--renderer")
+            .help("Which renderer to use with --opengl-render: 2d or 3d")
+            .default_value("2d")
+            .choices("2d", "3d");
 
         program.add_argument("--opengl-step-counter")
             .help("Defines the rate that OpenGL updates the rendering. The greater the faster.");
@@ -65,6 +73,10 @@ public:
         config.open_menu = program.get<bool>("--open-menu");
 
         config.opengl_render = program.get<bool>("--opengl-render");
+
+        config.renderer = program.get<std::string>("--renderer") == "3d"
+            ? RendererType::HEX_3D
+            : RendererType::ISO_2D;
 
         if (program.present("--opengl-step-counter")) {
             config.opengl_step_counter = std::stoul(program.get<std::string>("--opengl-step-counter"));

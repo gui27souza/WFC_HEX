@@ -59,6 +59,14 @@ void open_config_menu(GLFWwindow* window, EngineConfig* config) {
         ImGui::Checkbox("Real Time Render", &config->opengl_render);
         if (config->opengl_render) {
             ImGui::Spacing();
+            if (ImGui::RadioButton("2D", config->renderer == RendererType::ISO_2D)) {
+                config->renderer = RendererType::ISO_2D;
+            }
+            ImGui::SameLine();
+            if (ImGui::RadioButton("3D", config->renderer == RendererType::HEX_3D)) {
+                config->renderer = RendererType::HEX_3D;
+            }
+            ImGui::Spacing();
             ImGui::InputScalar("Render Speed", ImGuiDataType_U32, &config->opengl_step_counter);
         }
 

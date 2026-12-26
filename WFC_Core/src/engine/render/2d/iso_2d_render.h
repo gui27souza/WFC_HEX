@@ -1,7 +1,7 @@
 #ifndef ISO_2D_RENDER_H
 #define ISO_2D_RENDER_H
 
-#include "src/engine/render/IRender.h"
+#include "engine/render/IRender.h"
 
 class Iso2DRender : public IRender {
 
@@ -11,7 +11,7 @@ public:
 
     void draw_hex_map_frame(
         const HexMap& hex_map, int width, int height
-    );
+    ) override;
 
 };
 

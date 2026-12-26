@@ -1,11 +1,12 @@
 # WFC_HEX - run `make help` to see what's available
 
 # --- Run parameters (override with var=value) ---
-radius ?= 40
-step   ?= 100
-menu   ?= true
-render ?= true
-args   ?=
+radius   ?= 40
+step     ?= 100
+menu     ?= true
+render   ?= true
+renderer ?= 2d
+args     ?=
 
 # --- Paths ---
 SRC_DIR      := WFC_Core/src
@@ -36,7 +37,7 @@ SRCS := $(shell find $(SRC_DIR) -name '*.cpp') \
 OBJS := $(SRCS:%=$(OBJ_DIR)/%.o)
 
 # --- Run flags ---
-RUN_FLAGS := --map-radius $(radius) --opengl-step-counter $(step)
+RUN_FLAGS := --map-radius $(radius) --opengl-step-counter $(step) --renderer $(renderer)
 ifeq ($(menu),true)
     RUN_FLAGS += --open-menu
 endif
@@ -67,11 +68,12 @@ help: ## Show this message
 	@awk -F ':.*## ' '/^[a-z]+:.*## / {printf "  %-8s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
 	@echo "Variables for run:"
-	@echo "  radius   Map radius (default: 40)"
-	@echo "  step     Generation steps per rendered frame (default: 100)"
-	@echo "  menu     Open the config menu first: true/false (default: true)"
-	@echo "  render   Watch the generation in 3D: true/false (default: true)"
-	@echo "  args     Extra flags, e.g. args=\"--wfc-seed 123\""
+	@echo "  radius    Map radius (default: 40)"
+	@echo "  step      Generation steps per rendered frame (default: 100)"
+	@echo "  menu      Open the config menu first: true/false (default: true)"
+	@echo "  render    Watch the generation live: true/false (default: true)"
+	@echo "  renderer  Which renderer to use: 2d/3d (default: 2d)"
+	@echo "  args      Extra flags, e.g. args=\"--wfc-seed 123\""
 
 # --- Build rules ---
 $(TARGET): $(OBJS)

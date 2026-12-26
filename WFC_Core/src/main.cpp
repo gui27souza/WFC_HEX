@@ -1,4 +1,5 @@
 #include <iostream>
+#include <memory>
 
 #include "engine/render/3d/hex_renderer.h"
 #include "engine/render/2d/iso_2d_render.h"
@@ -54,16 +55,14 @@ int main(int argc, char *argv[]) {
     // Generation with visual rendering
     if (config.opengl_render) {
 
-        uint render_type = 2;
-
         std::unique_ptr<IRender> render;
-        switch (render_type)
+        switch (config.renderer)
         {
-        case 3:
+        case RendererType::HEX_3D:
             render = std::make_unique<HexRenderer>(window, 5.0f);
             break;
 
-        default:
+        case RendererType::ISO_2D:
             render = std::make_unique<Iso2DRender>();
             break;
         }

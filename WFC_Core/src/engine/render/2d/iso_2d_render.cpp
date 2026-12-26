@@ -1,4 +1,4 @@
-#include "src/engine/render/2d/iso_2d_render.h"
+#include "engine/render/2d/iso_2d_render.h"
 
 Iso2DRender::Iso2DRender() {};
 
