@@ -57,16 +57,15 @@ int main(int argc, char *argv[]) {
         constexpr glm::vec3 CAMERA_POSITION_INITIAL = {500.0f, 500.0f, 1000.0f};
         Camera camera = Camera(CAMERA_POSITION_INITIAL);
         HexRenderer hex_renderer = HexRenderer(5.0f, camera);
-        const double visual_start_timestamp = glfwGetTime();
 
         run_step_visual_simulation(
             window, hex_renderer, config.opengl_step_counter, hex_map, river_gen,
-            visual_start_timestamp, camera, false
+            camera, false
         );
 
         run_step_visual_simulation(
             window, hex_renderer, config.opengl_step_counter, hex_map, wfc,
-            visual_start_timestamp, camera, true
+            camera, true
         );
 
         terminate_window(window);

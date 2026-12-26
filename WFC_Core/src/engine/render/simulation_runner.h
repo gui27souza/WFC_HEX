@@ -10,11 +10,10 @@
 
 void run_step_visual_simulation(
     GLFWwindow *window,
-    IRender &hex_renderer,
+    IRender &renderer,
     unsigned int step_counter,
     HexMap &hex_map,
     IStepGenerator &step_generator,
-    double visual_start_timestamp,
     Camera &camera,
     bool persist_after_generator_finished);
 

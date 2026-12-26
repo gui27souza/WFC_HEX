@@ -25,7 +25,7 @@ public:
 
     void draw_hex_map_frame(
         const HexMap& hex_map, int width, int height
-    );
+    ) override;
 
 private:
 

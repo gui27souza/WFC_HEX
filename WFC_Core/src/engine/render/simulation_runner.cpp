@@ -75,7 +75,6 @@ void run_step_visual_simulation(
     unsigned int step_counter,
     HexMap& hex_map,
     IStepGenerator& step_generator,
-    double visual_start_timestamp,
     Camera& camera,
     bool persist_after_generator_finished
 ) {
@@ -101,9 +100,6 @@ void run_step_visual_simulation(
 
         input_keyboard_process(window, camera, delta_time);
         if (counter >= step_counter) {
-            const auto elapsed_time_seconds = static_cast<float>(
-                current_frame_timestamp - visual_start_timestamp
-            );
             clear_window(window, &window_width, &window_height);
             renderer.draw_hex_map_frame(
                 hex_map,
@@ -129,9 +125,6 @@ void run_step_visual_simulation(
             last_frame_timestamp = current_frame_timestamp;
 
             input_keyboard_process(window, camera, delta_time);
-            const auto elapsed_time_seconds = static_cast<float>(
-                current_frame_timestamp - visual_start_timestamp
-            );
             clear_window(window, &window_width, &window_height);
             renderer.draw_hex_map_frame(
                 hex_map,
