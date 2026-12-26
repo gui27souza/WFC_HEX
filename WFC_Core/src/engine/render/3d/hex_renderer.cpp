@@ -77,7 +77,12 @@ constexpr const char* fragmentShaderSource = R"glsl(
 
 constexpr int VERTICES_PER_HEX = HexRenderer::VERTICES_PER_HEX;
 
-HexRenderer::HexRenderer(float hex_radius, const Camera& camera) : radius(hex_radius), h_camera(camera), h_init_time(glfwGetTime()) {
+HexRenderer::HexRenderer(float hex_radius) :
+    radius(hex_radius),
+    h_camera(glm::vec3(500.0f, 500.0f, 1000.0f)),
+    h_init_time(glfwGetTime())
+{
+
     setup_shaders();
     setup_geometry();
     // Corner Points' angles - 60 degrees between each and the center
@@ -476,6 +481,60 @@ std::array<float, SUN_BILLBOARD_VERTEX_COUNT * FLOATS_PER_VERTEX> build_sun_bill
     }
 
     return vertices;
+}
+
+void HexRenderer::input_keyboard_process(GLFWwindow* window, float delta_time) {
+
+    // In relation to hexmap surface in initial orientation:
+    // x: right, y: up, z: forward
+    glm::vec3 direction = {0.0f, 0.0f, 0.0f};
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
+        direction.y += 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
+        direction.y -= 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
+        direction.x -= 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
+        direction.x += 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS) {
+        direction.z -= 1.0f;
+    }
+    if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) {
+        direction.z += 1.0f;
+    }
+    h_camera.translate(direction, delta_time);
+}
+
+// Rotates the camera based on how much the mouse moved since the last read
+void HexRenderer::input_mouse_process(GLFWwindow* window) {
+    double x_current, y_current;
+    glfwGetCursorPos(window, &x_current, &y_current);
+
+    if (h_mouse.is_first_read) {
+        h_mouse.x_last = x_current;
+        h_mouse.y_last = y_current;
+        h_mouse.is_first_read = false;
+    }
+
+    constexpr float MOUSE_SENSITIVITY = 0.1f;
+
+    const float yaw_change = (x_current - h_mouse.x_last) * MOUSE_SENSITIVITY;
+    // y offset would normally be inverted to match OpenGL coordinate system,
+    // but projection matrix is flipped vertically during hexmap rendering
+    const float pitch_change = (y_current - h_mouse.y_last) * MOUSE_SENSITIVITY;
+
+    h_camera.rotate(yaw_change, pitch_change);
+    h_mouse.x_last = x_current;
+    h_mouse.y_last = y_current;
+}
+
+void HexRenderer::input(GLFWwindow* window, float delta_time) {
+    input_keyboard_process(window, delta_time);
+    input_mouse_process(window);
 }
 
 void HexRenderer::draw_hex_map_frame(

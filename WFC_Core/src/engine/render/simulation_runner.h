@@ -6,7 +6,6 @@
 #include <functional>
 #include "engine/render/window_manager.h"
 #include "engine/render/IRender.h"
-#include "engine/render/3d/camera.h"
 
 void run_step_visual_simulation(
     GLFWwindow *window,
@@ -14,7 +13,6 @@ void run_step_visual_simulation(
     unsigned int step_counter,
     HexMap &hex_map,
     IStepGenerator &step_generator,
-    Camera &camera,
     bool persist_after_generator_finished);
 
 #endif
