@@ -19,7 +19,7 @@ MAP_FILE     := $(BIN_DIR)/output/wfc_output
 CXX      := g++
 CC       := gcc
 CXXFLAGS := -std=c++17 -O0 -g -Wall
-CPPFLAGS := -MMD -MP -IWFC_Core -IWFC_Core/include -I$(EXTERNAL_DIR) \
+CPPFLAGS := -MMD -MP -IWFC_Core -IWFC_Core/src -I$(EXTERNAL_DIR) \
             -I$(EXTERNAL_DIR)/imgui -I$(EXTERNAL_DIR)/glad
 
 ifeq ($(shell uname -s),Darwin)
